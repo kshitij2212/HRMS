@@ -1,0 +1,81 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum AttendanceStatus {
+  CHECKED_IN
+  PRESENT
+  HALF_DAY
+  SHORT_HOURS
+}
+
+enum LeaveType {
+  SICK
+  CASUAL
+  ANNUAL
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// 1. User Table (Staff & Admins)
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String         @db.VarChar(100)
+  email         String         @unique @db.VarChar(150)
+  password      String         @db.VarChar(255)
+  role          Role           @default(EMPLOYEE)
+  department    String         @default("Engineering") @db.VarChar(100)
+  attendances   Attendance[]
+  leaveRequests LeaveRequest[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@map("users")
+}
+
+// 2. Attendance Table (Check-In / Check-Out)
+model Attendance {
+  id           Int              @id @default(autoincrement())
+  userId       Int
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime         @db.Date
+  checkInTime  DateTime         @default(now())
+  checkOutTime DateTime?
+  totalHours   Float?
+  status       AttendanceStatus @default(CHECKED_IN)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([userId, date]) // Atomic race-condition protection (P2002)
+  @@map("attendances")
+}
+
+// 3. Leave Request Table (Full CRUD)
+model LeaveRequest {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leaveType LeaveType   @default(CASUAL)
+  startDate DateTime    @db.Date
+  endDate   DateTime    @db.Date
+  reason    String      @db.Text
+  status    LeaveStatus @default(PENDING)
+  appliedAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@map("leave_requests")
+}
