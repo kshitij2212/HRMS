@@ -29,6 +29,7 @@ export const authenticate = async (req, res, next) => {
         name: true,
         email: true,
         role: true,
+        status: true,
         department: true,
         createdAt: true,
       },
@@ -38,6 +39,13 @@ export const authenticate = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "Invalid token. User no longer exists.",
+      });
+    }
+
+    if (user.status !== "APPROVED") {
+      return res.status(403).json({
+        success: false,
+        message: "Account is not approved.",
       });
     }
 

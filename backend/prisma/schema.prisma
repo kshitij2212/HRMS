@@ -12,6 +12,12 @@ enum Role {
   EMPLOYEE
 }
 
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum AttendanceStatus {
   CHECKED_IN
   PRESENT
@@ -31,13 +37,13 @@ enum LeaveStatus {
   REJECTED
 }
 
-// 1. User Table (Staff & Admins)
 model User {
   id            Int            @id @default(autoincrement())
   name          String         @db.VarChar(100)
   email         String         @unique @db.VarChar(150)
   password      String         @db.VarChar(255)
   role          Role           @default(EMPLOYEE)
+  status        AccountStatus  @default(PENDING)
   department    String         @default("Engineering") @db.VarChar(100)
   attendances   Attendance[]
   leaveRequests LeaveRequest[]
@@ -47,7 +53,6 @@ model User {
   @@map("users")
 }
 
-// 2. Attendance Table (Check-In / Check-Out)
 model Attendance {
   id           Int              @id @default(autoincrement())
   userId       Int
@@ -60,11 +65,10 @@ model Attendance {
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
-  @@unique([userId, date]) // Atomic race-condition protection (P2002)
+  @@unique([userId, date])
   @@map("attendances")
 }
 
-// 3. Leave Request Table (Full CRUD)
 model LeaveRequest {
   id        Int         @id @default(autoincrement())
   userId    Int

@@ -12,10 +12,8 @@ dotenv.config();
 
 const app = express();
 
-// Trust Render / reverse proxy for accurate client IP in express-rate-limit
 app.set("trust proxy", 1);
 
-// --- Global Security & Parsing Middlewares ---
 app.use(helmet());
 app.use(
   cors({
@@ -27,7 +25,6 @@ app.use(
 );
 app.use(express.json());
 
-// --- Health Check ---
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -36,12 +33,10 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// --- API Routes ---
 app.use("/api/auth", authRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/leaves", leaveRoutes);
 
-// --- 404 Handler ---
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -49,7 +44,6 @@ app.use((req, res) => {
   });
 });
 
-// --- Centralized Error Handler ---
 app.use(errorHandler);
 
 export default app;
